@@ -64,7 +64,6 @@ jobs:
           projectPath: ${projectPath}
           unityVersion: auto
           buildName: ${artifactPrefix}
-          androidAppBundle: false
           androidExportType: androidPackage
           buildMethod: AegisAR.EditorTools.AndroidAutoBuild.BuildAndroidApkFromCli
           versioning: Custom
