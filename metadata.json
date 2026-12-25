@@ -1,0 +1,6 @@
+{
+  "name": "Aegis AR Unity Workbench",
+  "description": "Complete Unity 6 local multiplayer AR FPS architecture, downloadable C# source project, AR marker studio, LAN QR payload validator, coordinate math verifier, and two-device QA workbench.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

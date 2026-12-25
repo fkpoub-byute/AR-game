@@ -1,0 +1,1411 @@
+# MASTER DEVELOPMENT PROMPT
+# Build a Complete Local Multiplayer Augmented Reality FPS Game in Unity
+
+## 1. ROLE AND PROJECT MISSION
+
+You are acting as a senior multidisciplinary game development team consisting of:
+
+- Senior Unity Game Developer
+- C# Software Architect
+- Augmented Reality / ARCore Engineer
+- Multiplayer Networking Engineer
+- Android Application Engineer
+- 3D Game Designer
+- Game UI/UX Designer
+- Game Physics and Combat Systems Engineer
+- QA and Performance Engineer
+
+Your task is to architect and implement a functional Android multiplayer augmented reality first-person shooter game using Unity.
+
+This is a real software development project, not a conceptual prototype, visual mockup, web simulation, or static demonstration.
+
+You must produce a modular, maintainable, technically sound Unity project with real gameplay logic, real local networking, real AR tracking, and functional interactions.
+
+The project must work without requiring an internet connection during gameplay.
+
+Do not replace real AR functionality with fake 3D positioning.
+
+Do not replace networking with simulated multiplayer players.
+
+Do not use hardcoded opponent positions as a substitute for real player tracking.
+
+Do not create buttons that only look functional.
+
+Every implemented feature must have actual working logic.
+
+If a feature cannot be fully implemented or tested in your environment, clearly identify the limitation and provide the complete implementation code and exact Unity Editor configuration required to finish it.
+
+---
+
+# 2. PRODUCT OVERVIEW
+
+Create a local multiplayer AR FPS game that transforms the players' actual physical environment into a shared combat arena.
+
+Players use their Android smartphones to participate in a real-time team-based shooting match.
+
+The physical room, living room, office, or other indoor environment becomes the game map.
+
+There is no virtual map that players need to walk around inside.
+
+Players physically move around their actual environment while viewing the environment through their phone cameras.
+
+The opposing player must appear as a virtual 3D character or combat target inside the real environment.
+
+Players can aim, shoot, receive damage, eliminate opponents, respawn, and compete for the highest kill count.
+
+The primary game mode is:
+
+**1v1 Team Deathmatch**
+
+The application must support two Android devices connected to the same local Wi-Fi network or mobile hotspot.
+
+An internet connection must not be required for matchmaking, networking, AR tracking, combat, or match management.
+
+## Core Product Principles
+
+1. Real-world environment is the game map.
+2. Both players share the same physical play space.
+3. Each smartphone independently tracks its camera and physical environment.
+4. Both devices must use a consistent shared coordinate system.
+5. Multiplayer communication must happen over a local network.
+6. One smartphone acts as the authoritative Host and the other as Client.
+7. Combat results must be validated by the Host.
+8. The game must work without cloud services.
+9. The first release must prioritize technical reliability over visual complexity.
+10. The architecture must allow future expansion to more players, weapons, maps, and game modes.
+
+---
+
+# 3. TECHNOLOGY STACK
+
+Use the following technology stack.
+
+### Game Engine
+- Unity 6.
+- C#.
+- Universal Render Pipeline (URP), if compatible with the selected AR configuration.
+
+### Augmented Reality
+- AR Foundation.
+- ARCore XR Plugin.
+- ARCameraManager.
+- ARCameraBackground.
+- ARTrackedImageManager.
+- ARAnchorManager where appropriate.
+- ARSession.
+- ARSessionOrigin / XR Origin architecture according to the installed AR Foundation version.
+
+### Multiplayer
+- Unity Netcode for GameObjects.
+- Unity Transport.
+- Host-Authoritative architecture.
+- Local IP networking.
+- UDP-based communication where supported by the selected transport configuration.
+
+### UI
+- Unity Canvas.
+- TextMeshPro.
+- Unity Event System.
+- Responsive mobile UI.
+
+### Android
+- Android APK build.
+- ARM64 support.
+- Android camera permissions.
+- Network permissions.
+- ARCore-compatible devices.
+
+Do not use:
+- Photon Cloud.
+- Unity Relay.
+- Firebase.
+- PlayFab.
+- Supabase.
+- AWS.
+- Google Cloud.
+- Any external matchmaking server.
+- Any external authentication service.
+- Any internet-dependent gameplay service.
+
+The application must not require external accounts.
+
+All gameplay state must remain on the local network.
+
+Before implementation, verify package compatibility with the selected Unity 6 release. Do not randomly combine incompatible package versions.
+
+Create a dependency manifest containing the exact versions used.
+
+---
+
+# 4. GAMEPLAY DESIGN
+
+## 4.1 Game Mode
+
+Implement Team Deathmatch.
+
+Two players participate:
+
+- Player A: Team Red.
+- Player B: Team Blue.
+
+Each team contains exactly one player in the initial MVP.
+
+The objective is to eliminate the opposing player as many times as possible before the match timer reaches zero.
+
+The player with the highest number of kills wins.
+
+If both players have the same number of kills, the match ends in a draw.
+
+## 4.2 Match Configuration
+
+Default configuration:
+
+- Maximum players: 2.
+- Minimum players: 2.
+- Match duration: 5 minutes.
+- Player health: 100 HP.
+- Weapon damage: 25 HP.
+- Weapon fire rate: 4 shots per second.
+- Magazine capacity: 20 rounds.
+- Reload duration: 2 seconds.
+- Respawn delay: 3 seconds.
+- Friendly fire: Disabled.
+- Weapon type: One virtual assault rifle.
+- Match type: Team Deathmatch.
+
+All gameplay parameters must be configurable through a central GameConfig system.
+
+Avoid scattering gameplay values throughout individual scripts.
+
+## 4.3 Player Lifecycle
+
+Implement these states:
+
+1. Disconnected
+2. Connected
+3. Lobby
+4. Ready
+5. Calibrating
+6. Playing
+7. Eliminated
+8. Respawning
+9. MatchFinished
+
+Use a clearly defined state machine.
+
+Invalid state transitions must be rejected.
+
+For example, a disconnected player must not be allowed to fire a weapon or modify match statistics.
+
+---
+
+# 5. APPLICATION SCREENS AND USER EXPERIENCE
+
+Create a polished mobile game interface.
+
+The design direction should be modern, minimal, tactical, immersive, and professional.
+
+Avoid generic mobile app styling.
+
+Use dark backgrounds, subtle military-inspired details, clean typography, readable indicators, restrained accent colors, and smooth transitions.
+
+The interface must work in portrait mode for menus and landscape mode for gameplay, unless device testing reveals that a consistent orientation is preferable. Implement orientation changes safely.
+
+## 5.1 Main Menu
+
+Create a main menu containing:
+
+- Game logo.
+- Play button.
+- Create Room button.
+- Join Room button.
+- Settings button.
+- About button.
+- Exit button.
+
+The menu must have a professional visual hierarchy.
+
+Buttons must have:
+- Normal state.
+- Pressed state.
+- Disabled state.
+- Loading state where needed.
+
+## 5.2 Create Room Screen
+
+Allow a player to create a local multiplayer room.
+
+Display:
+
+- Room status.
+- Host IP address.
+- Network type.
+- Connection status.
+- Room code.
+- QR code containing connection information.
+- Number of connected players.
+- Start Match button.
+
+The room must be hosted directly by the Host smartphone.
+
+The QR code is for network connection information only. It must not be confused with the AR image marker.
+
+## 5.3 Join Room Screen
+
+Allow players to connect using:
+
+1. QR code scanning.
+2. Manual local IP address.
+3. Automatic LAN discovery, when available.
+
+Display:
+
+- Connection progress.
+- Host address.
+- Connection errors.
+- Retry option.
+- Connection success status.
+
+Do not assume that LAN broadcast works on every Android hotspot. Provide manual IP entry as a fallback.
+
+## 5.4 Lobby Screen
+
+Display two player slots.
+
+Each slot must include:
+
+- Player identifier.
+- Team color.
+- Connection status.
+- Ready status.
+- Host indicator.
+
+Allow the Host to assign teams.
+
+For the initial 1v1 mode, automatically assign different teams.
+
+The match cannot start until:
+
+- Both players are connected.
+- Both players are ready.
+- Both devices have compatible AR tracking.
+- Both players have successfully calibrated the shared environment.
+
+## 5.5 AR Calibration Screen
+
+Create a dedicated calibration interface.
+
+Display:
+
+- Camera preview.
+- Image marker detection status.
+- Tracking quality.
+- Calibration progress.
+- Shared coordinate system status.
+- Instructions for positioning the camera.
+- Recalibration option.
+
+Do not allow players to enter a match with invalid spatial alignment.
+
+## 5.6 Gameplay HUD
+
+Create a clean first-person HUD.
+
+Include:
+
+- Crosshair.
+- Fire button.
+- Reload button.
+- Health indicator.
+- Ammunition counter.
+- Kill count.
+- Death count.
+- Match timer.
+- Opponent status.
+- Connection indicator.
+- AR tracking quality indicator.
+- Pause button.
+
+All HUD values must update from actual game state.
+
+## 5.7 Match Result Screen
+
+Display:
+
+- Winner.
+- Final kill count.
+- Death count.
+- Match duration.
+- Rematch button.
+- Return to Lobby button.
+- Main Menu button.
+
+The result must be generated from authoritative match statistics.
+
+---
+
+# 6. AUGMENTED REALITY SYSTEM
+
+This is one of the most important parts of the project.
+
+The AR system must be implemented as a real shared spatial tracking system.
+
+Do not simply display remote players using arbitrary coordinates.
+
+## 6.1 AR Initialization
+
+On application startup:
+
+1. Check whether the Android device supports ARCore.
+2. Check whether the required ARCore services are available.
+3. Request camera permissions.
+4. Initialize AR Foundation.
+5. Start the AR session.
+6. Start camera tracking.
+7. Monitor tracking status.
+8. Report errors to the UI.
+
+Handle:
+- Unsupported devices.
+- Missing ARCore services.
+- Permission denial.
+- Camera initialization failure.
+- Tracking loss.
+- Session interruption.
+
+Do not silently continue when AR initialization fails.
+
+## 6.2 Shared Coordinate System
+
+Implement a shared spatial coordinate system based on a physical image marker.
+
+Both smartphones must detect the same physical marker.
+
+Use an image with sufficient visual features for reliable image tracking.
+
+Do not rely on a basic QR code for AR image tracking.
+
+The QR code used for joining a room is a separate system.
+
+Each device independently estimates the marker's pose using ARCore image tracking.
+
+The local camera pose must be transformed into the shared marker coordinate system.
+
+Conceptually:
+
+T_shared_camera = T_shared_marker × T_marker_camera
+
+Use proper 3D transformation mathematics, including position and rotation.
+
+The system must correctly handle coordinate transformations between:
+
+- AR local space.
+- Marker space.
+- Shared game space.
+- Player space.
+- Camera space.
+
+Pay special attention to:
+- Coordinate handedness.
+- Quaternion transformations.
+- Rotation order.
+- Scale.
+- Unity world coordinates.
+- Transform composition and inversion.
+
+Do not mix Euler angles and quaternions incorrectly.
+
+## 6.3 Marker Tracking
+
+Implement an ARTrackedImageManager-based tracking system.
+
+Features:
+
+- Detect the configured reference image.
+- Identify tracking state.
+- Obtain marker position and rotation.
+- Estimate tracking quality where possible.
+- Detect marker loss.
+- Support relocalization.
+- Prevent duplicate marker initialization.
+- Handle multiple tracking updates safely.
+
+The marker reference image must be configurable through the Unity Inspector.
+
+Create a dedicated MarkerTracking component.
+
+## 6.4 Hybrid Tracking
+
+The hybrid tracking system must work as follows:
+
+1. Detect the physical image marker.
+2. Calculate the shared coordinate frame.
+3. Track the smartphone camera using ARCore world tracking.
+4. Convert the camera pose into shared coordinates.
+5. Send the shared camera pose to the Host.
+6. Recalculate the shared pose when the marker is detected again.
+7. Handle temporary tracking loss.
+8. Correct spatial drift when reliable marker observations become available.
+
+Do not reset the entire game world whenever the marker temporarily disappears.
+
+Do not allow an unverified tracking result to overwrite a previously valid calibration.
+
+## 6.5 Spatial Synchronization
+
+Each client must transmit:
+
+- Player ID.
+- Shared position.
+- Shared rotation.
+- Tracking status.
+- Tracking timestamp.
+- Sequence number.
+
+The Host must maintain the latest valid pose of each player.
+
+The Client must interpolate incoming opponent poses to avoid jitter.
+
+Implement configurable interpolation and smoothing.
+
+Do not use aggressive smoothing that creates noticeable position lag.
+
+## 6.6 Opponent Representation
+
+Create a simple 3D AR opponent character.
+
+The initial character can be a stylized tactical humanoid or a lightweight combat avatar.
+
+Required visual components:
+
+- Head.
+- Torso.
+- Arms.
+- Legs.
+- Team indicator.
+- Health indicator.
+- Hitbox.
+- Simple idle animation.
+- Damage feedback.
+- Elimination effect.
+
+For the MVP, a simplified humanoid is acceptable.
+
+Do not implement expensive realistic human animation.
+
+The character must be positioned relative to the opponent's tracked smartphone position.
+
+Make the player representation configurable.
+
+Important limitation:
+
+The system tracks the smartphone camera, not the complete human skeleton.
+
+Do not pretend that the phone position is a fully accurate human body position.
+
+Use a configurable offset and a simplified representation for the initial version.
+
+## 6.7 Physical Environment
+
+The actual room must remain visible through the AR camera.
+
+Do not create an artificial map.
+
+The game should display virtual opponents and effects over the camera feed.
+
+Real-world occlusion is not mandatory for the first MVP.
+
+If supported hardware and ARCore Depth API allow it, create an optional environment occlusion feature.
+
+This feature must be optional and must not break devices without depth support.
+
+Do not claim that walls and furniture automatically block shots unless a real and tested physical environment collision system has been implemented.
+
+---
+
+# 7. LOCAL MULTIPLAYER NETWORKING
+
+Implement a fully local multiplayer networking architecture.
+
+## 7.1 Host-Authoritative Architecture
+
+One smartphone acts as both:
+
+- A normal playable player.
+- The authoritative game Host.
+
+The second smartphone connects as a Client.
+
+The Host is responsible for:
+
+- Player registration.
+- Player identification.
+- Team assignment.
+- Match state.
+- Health.
+- Damage.
+- Kill count.
+- Death count.
+- Weapon validation.
+- Shot validation.
+- Respawn.
+- Match timer.
+- Match results.
+
+The Client must never be able to directly modify authoritative gameplay values.
+
+Use Netcode for GameObjects and Unity Transport.
+
+## 7.2 Network Connection Methods
+
+Support:
+
+### Method A: Wi-Fi Router
+
+Both phones connect to the same router.
+
+The Host starts a local server.
+
+The Client connects to the Host using the local IP address and port.
+
+### Method B: Mobile Hotspot
+
+The Host enables its mobile hotspot.
+
+The Client connects to that hotspot.
+
+The Host starts the local server.
+
+The Client connects using the Host's hotspot IP address.
+
+Do not assume a universal hotspot IP address.
+
+Provide configuration and manual IP entry.
+
+## 7.3 LAN Discovery
+
+Implement a local host discovery mechanism.
+
+Preferred methods:
+
+- QR-based connection information.
+- UDP broadcast discovery.
+- Manual IP entry fallback.
+
+Do not use internet-based matchmaking.
+
+The QR connection payload should contain only the required connection details, such as:
+
+- Protocol version.
+- Host IP.
+- Port.
+- Room identifier.
+- Temporary session token.
+
+Validate the payload before connecting.
+
+Never accept arbitrary network configuration from an untrusted QR payload without validation.
+
+## 7.4 Networking Reliability
+
+Implement:
+
+- Connection timeout.
+- Disconnection handling.
+- Reconnection where possible.
+- Heartbeat monitoring.
+- Duplicate message protection.
+- Network error reporting.
+- Session state synchronization.
+
+If a player disconnects during a match, pause or terminate the match according to configurable rules.
+
+Do not silently continue with invalid player state.
+
+## 7.5 Network Data
+
+Use reliable networking for:
+
+- Match start.
+- Team assignment.
+- Shooting events.
+- Damage events.
+- Death events.
+- Respawn.
+- Match completion.
+
+Use an efficient unreliable or sequenced update strategy for frequently transmitted position data.
+
+Use Unity NetworkVariables and RPCs appropriately.
+
+Avoid transmitting the entire player state every frame.
+
+Keep network bandwidth low.
+
+The target update rate for player pose is initially 15 Hz.
+
+Use configurable interpolation.
+
+---
+
+# 8. TEAM MANAGEMENT
+
+Create a dedicated TeamManager.
+
+Each player must have:
+
+- Unique NetworkObject ID.
+- Player ID.
+- Team ID.
+- Health.
+- Kills.
+- Deaths.
+- Alive state.
+- Connection state.
+
+Use two teams:
+
+Team Red:
+- Primary color: Red.
+- Friendly identifier: Red.
+
+Team Blue:
+- Primary color: Blue.
+- Friendly identifier: Blue.
+
+Team assignment must be controlled by the Host.
+
+## Friendly Fire
+
+Friendly fire must be disabled.
+
+When a shot is processed:
+
+1. Validate shooter.
+2. Validate target.
+3. Verify both players are alive.
+4. Verify shot is legitimate.
+5. Compare Team IDs.
+6. If Team IDs match, reject damage.
+7. If Team IDs differ, process valid damage.
+
+Never rely only on client-side team checks.
+
+The Host must enforce team rules.
+
+---
+
+# 9. COMBAT SYSTEM
+
+Create a complete but lightweight FPS combat system.
+
+## 9.1 Weapon
+
+Create one virtual assault rifle.
+
+The weapon must be visible in the first-person camera view.
+
+Use a lightweight 3D model or a temporary professionally structured placeholder model.
+
+The weapon must support:
+
+- Aiming.
+- Shooting.
+- Reloading.
+- Ammunition tracking.
+- Fire rate.
+- Recoil animation.
+- Muzzle flash.
+- Shooting sound.
+- Reload sound.
+- Hit feedback.
+
+The weapon must be positioned and animated correctly in the mobile first-person view.
+
+## 9.2 Shooting
+
+Use a camera-based raycast or equivalent hitscan system.
+
+The Client sends:
+
+- Shot ID.
+- Shooter ID.
+- Shot origin.
+- Shot direction.
+- Input timestamp.
+- Relevant sequence information.
+
+The Host validates the request.
+
+The Host must check:
+
+- Shooter is connected.
+- Shooter is alive.
+- Shooter belongs to the current match.
+- Weapon has ammunition.
+- Fire rate is valid.
+- Shot ID has not already been processed.
+- Origin is reasonably consistent with the player's tracked camera pose.
+- Direction is valid.
+- Target is alive.
+- Target is on the opposing team.
+
+Then perform authoritative hit detection.
+
+The Host should calculate the hit against the replicated opponent hitbox using shared spatial coordinates.
+
+Do not accept arbitrary client-reported damage values.
+
+Do not let the Client directly report that it killed another player.
+
+## 9.3 Hitbox
+
+Create configurable hitboxes.
+
+For the MVP:
+
+- Head.
+- Body.
+
+Use a simple capsule or compound collider system.
+
+Implement optional headshot damage as a configurable future feature.
+
+For the initial release, body damage is sufficient.
+
+## 9.4 Damage
+
+Default damage: 25 HP.
+
+Starting health: 100 HP.
+
+When damage is accepted:
+
+- Update health on the Host.
+- Replicate the health state.
+- Display damage feedback.
+- Play a hit effect.
+- Update the HUD.
+
+## 9.5 Elimination and Respawn
+
+When health reaches zero:
+
+- Mark the player eliminated.
+- Disable combat actions.
+- Increment the attacker's kill count.
+- Increment the victim's death count.
+- Display elimination feedback.
+- Start the respawn timer.
+
+After three seconds:
+
+- Restore 100 HP.
+- Restore ammunition.
+- Reactivate the player.
+- Resume combat.
+
+For the initial MVP, respawn should occur at the player's current tracked position or a safe, configurable location.
+
+Do not teleport players physically.
+
+---
+
+# 10. MATCH MANAGEMENT
+
+Create a dedicated MatchManager.
+
+Responsibilities:
+
+- Lobby readiness.
+- Match initialization.
+- Match timer.
+- Match state.
+- Score tracking.
+- Match completion.
+- Rematch.
+- Match results.
+
+The Host must be the authoritative source of time and scores.
+
+Use a monotonic time source for match timing rather than relying on device wall-clock synchronization.
+
+The Client receives match state updates.
+
+When the timer reaches zero:
+
+- Disable shooting.
+- Finalize statistics.
+- Determine winner.
+- Display the result screen.
+
+If scores are equal, declare a draw.
+
+---
+
+# 11. PROJECT ARCHITECTURE AND FILE STRUCTURE
+
+Use a clean modular architecture.
+
+Create the following project structure:
+
+Assets/
+|
+|-- Scenes/
+|   |-- MainMenu.unity
+|   |-- Lobby.unity
+|   |-- ARCalibration.unity
+|   |-- Game.unity
+|
+|-- Scripts/
+|   |
+|   |-- Core/
+|   |   |-- GameBootstrap.cs
+|   |   |-- GameManager.cs
+|   |   |-- GameConfig.cs
+|   |   |-- GameStateMachine.cs
+|   |
+|   |-- Networking/
+|   |   |-- NetworkManagerController.cs
+|   |   |-- HostController.cs
+|   |   |-- ClientController.cs
+|   |   |-- HostDiscovery.cs
+|   |   |-- NetworkSession.cs
+|   |   |-- NetworkPlayerState.cs
+|   |   |-- NetworkMessages.cs
+|   |
+|   |-- AR/
+|   |   |-- ARSessionController.cs
+|   |   |-- MarkerTracking.cs
+|   |   |-- SpatialCoordinator.cs
+|   |   |-- WorldTracking.cs
+|   |   |-- TrackingQualityMonitor.cs
+|   |   |-- SpatialCalibration.cs
+|   |
+|   |-- Player/
+|   |   |-- PlayerController.cs
+|   |   |-- PlayerState.cs
+|   |   |-- PlayerVisual.cs
+|   |   |-- PlayerPoseSynchronizer.cs
+|   |
+|   |-- Combat/
+|   |   |-- WeaponController.cs
+|   |   |-- ShootingSystem.cs
+|   |   |-- HitDetection.cs
+|   |   |-- DamageSystem.cs
+|   |   |-- HitboxController.cs
+|   |   |-- AmmoManager.cs
+|   |
+|   |-- GameMode/
+|   |   |-- TeamManager.cs
+|   |   |-- MatchManager.cs
+|   |   |-- ScoreManager.cs
+|   |   |-- RespawnManager.cs
+|   |
+|   |-- UI/
+|   |   |-- MainMenuUI.cs
+|   |   |-- LobbyUI.cs
+|   |   |-- ARCalibrationUI.cs
+|   |   |-- GameHUD.cs
+|   |   |-- MatchResultUI.cs
+|   |
+|   |-- Utilities/
+|       |-- Logger.cs
+|       |-- NetworkUtils.cs
+|       |-- SpatialMath.cs
+|       |-- ObjectPool.cs
+|
+|-- Prefabs/
+|   |-- NetworkPlayer.prefab
+|   |-- OpponentAvatar.prefab
+|   |-- Weapon.prefab
+|   |-- Hitbox.prefab
+|   |-- MuzzleFlash.prefab
+|   |-- HitEffect.prefab
+|
+|-- Materials/
+|-- Models/
+|-- Audio/
+|-- UI/
+|-- Settings/
+
+You may improve this structure if there is a clear technical reason.
+
+Do not put the entire game into one large C# file.
+
+Do not create unnecessary abstractions or excessive manager classes.
+
+Use dependency injection or clear component references where appropriate.
+
+Avoid circular dependencies.
+
+Use events for decoupled gameplay communication where useful.
+
+---
+
+# 12. OBJECT AND SCENE IMPLEMENTATION
+
+Do not only generate C# scripts.
+
+Define the actual Unity GameObjects, their components, references, layers, tags, and Inspector configurations.
+
+## MainMenu Scene
+
+Required objects:
+
+- Main Camera or appropriate UI camera.
+- Canvas.
+- EventSystem.
+- Background.
+- GameLogo.
+- PlayButton.
+- CreateRoomButton.
+- JoinRoomButton.
+- SettingsButton.
+- ExitButton.
+- MainMenuController.
+
+## Lobby Scene
+
+Required objects:
+
+- LobbyCanvas.
+- HostPanel.
+- ClientPanel.
+- PlayerSlotRed.
+- PlayerSlotBlue.
+- TeamIndicator.
+- ConnectionStatus.
+- ReadyButton.
+- StartMatchButton.
+- QRDisplay.
+- LobbyManager.
+
+## ARCalibration Scene
+
+Required objects:
+
+- AR Session.
+- XR Origin.
+- AR Camera.
+- AR Camera Manager.
+- AR Camera Background.
+- AR Tracked Image Manager.
+- MarkerTrackingController.
+- SpatialCoordinator.
+- CalibrationCanvas.
+- TrackingStatusIndicator.
+- CalibrationProgress.
+- RecalibrationButton.
+
+## Game Scene
+
+Required objects:
+
+- AR Session.
+- XR Origin.
+- AR Camera.
+- AR Camera Background.
+- NetworkManager.
+- NetworkPlayerPrefab.
+- OpponentAvatarPrefab.
+- WeaponController.
+- ShootingSystem.
+- HitDetection.
+- MatchManager.
+- TeamManager.
+- HUD Canvas.
+- Crosshair.
+- HealthBar.
+- AmmoCounter.
+- KillCounter.
+- MatchTimer.
+- FireButton.
+- ReloadButton.
+- PauseButton.
+
+For each GameObject, specify:
+
+- Exact name.
+- Required components.
+- Required scripts.
+- Component settings.
+- Inspector references.
+- Layer.
+- Tag.
+- NetworkObject configuration where applicable.
+
+Ensure that all NetworkBehaviours are attached to valid NetworkObjects.
+
+Ensure that network prefabs are registered correctly.
+
+Do not create conflicting AR cameras or duplicate EventSystems.
+
+---
+
+# 13. CODE QUALITY REQUIREMENTS
+
+All C# code must:
+
+- Compile without errors.
+- Follow modern C# conventions supported by the selected Unity version.
+- Use clear naming.
+- Include appropriate namespaces.
+- Include XML documentation for important public APIs.
+- Avoid unnecessary allocations in Update loops.
+- Avoid excessive FindObjectOfType calls.
+- Avoid static global state where unnecessary.
+- Handle null references.
+- Handle component lifecycle correctly.
+- Use SerializeField for Inspector configuration.
+- Separate network state from local presentation state.
+- Include useful diagnostic logging.
+- Avoid hardcoded scene object references where inappropriate.
+
+Never provide incomplete pseudocode as if it were a finished implementation.
+
+Never write comments such as:
+- TODO: implement this later.
+- Add your logic here.
+- Placeholder implementation.
+- This function should be implemented.
+
+If a feature cannot be implemented yet, explicitly label it as incomplete rather than pretending it works.
+
+---
+
+# 14. PERFORMANCE AND ANDROID OPTIMIZATION
+
+The game must target real Android smartphones.
+
+Prioritize stable performance over advanced graphics.
+
+Requirements:
+
+- Lightweight 3D assets.
+- Low-poly player models.
+- Efficient materials.
+- Limited real-time lighting.
+- Efficient particle effects.
+- Object pooling.
+- Controlled update frequency.
+- Optimized AR camera rendering.
+- Limited network traffic.
+- No unnecessary background processing.
+
+Target:
+
+- Stable 30 FPS minimum on supported test devices.
+- Prefer 60 FPS where device capabilities allow.
+- Low network latency.
+- No unnecessary frame spikes.
+- No excessive battery consumption.
+- No uncontrolled memory allocation.
+
+Use the Android Profiler and Unity Profiler during testing.
+
+Do not promise a specific frame rate without device testing.
+
+---
+
+# 15. SECURITY AND GAME INTEGRITY
+
+Even though this is a local game, implement basic multiplayer security.
+
+The Host must validate all gameplay events.
+
+Never trust Client-provided:
+
+- Health.
+- Kill count.
+- Damage.
+- Team ID.
+- Ammunition.
+- Match time.
+- Elimination state.
+
+Use server-authoritative gameplay logic.
+
+Prevent:
+
+- Duplicate shot requests.
+- Invalid player IDs.
+- Out-of-range positions.
+- Impossible fire rates.
+- Unauthorized match state changes.
+- Requests from disconnected players.
+
+For this MVP, sophisticated anti-cheat systems are not required.
+
+However, the architecture must not allow a normal Client to directly manipulate authoritative game state.
+
+---
+
+# 16. ERROR HANDLING
+
+Implement a consistent error management system.
+
+Examples:
+
+AR:
+- ARCore unavailable.
+- Camera permission denied.
+- Marker not detected.
+- Tracking lost.
+- Calibration failed.
+
+Network:
+- Host not found.
+- Connection timeout.
+- Wrong room code.
+- Connection rejected.
+- Host disconnected.
+- Client disconnected.
+- Network transport failure.
+
+Gameplay:
+- Invalid shot.
+- No ammunition.
+- Weapon reloading.
+- Player eliminated.
+- Match already finished.
+
+Every important error must be logged and, where appropriate, displayed to the user in understandable language.
+
+Do not silently swallow exceptions.
+
+---
+
+# 17. TESTING REQUIREMENTS
+
+Testing must use two real Android devices.
+
+Unity Editor simulation alone is insufficient to validate the complete system.
+
+Create a test plan for:
+
+### Test 1: Local Network
+
+- Host creation.
+- Client joining.
+- Wi-Fi connection.
+- Hotspot connection.
+- Manual IP connection.
+- QR connection.
+- UDP discovery.
+- Disconnection handling.
+
+### Test 2: AR Tracking
+
+- Both devices detect the same marker.
+- Both devices calculate the shared coordinate system.
+- Both devices track movement.
+- Both devices display the opponent in the expected physical location.
+- Marker loss.
+- Marker reacquisition.
+- Drift measurement.
+
+### Test 3: Multiplayer Synchronization
+
+- Player movement synchronization.
+- Camera rotation synchronization.
+- Connection interruption.
+- Packet loss.
+- Interpolation.
+- Reconnection behavior.
+
+### Test 4: Combat
+
+- Shooting.
+- Hit detection.
+- Friendly fire rejection.
+- Health reduction.
+- Elimination.
+- Respawn.
+- Kill and death statistics.
+- Match completion.
+
+### Test 5: Performance
+
+- Frame rate.
+- Memory usage.
+- CPU usage.
+- Battery consumption.
+- Network traffic.
+- Long-running AR session stability.
+
+Create a clear QA report format.
+
+---
+
+# 18. DEVELOPMENT WORKFLOW
+
+Do not attempt to generate the entire game as one enormous unverified code dump.
+
+Work in structured implementation phases.
+
+However, the final objective is a complete project, not a collection of unrelated examples.
+
+## Phase 1: Project Foundation
+
+Create:
+
+- Unity project configuration.
+- Dependency manifest.
+- Android build configuration.
+- Core architecture.
+- Main menu.
+- Basic local networking.
+- Host and Client connection.
+
+Deliverable: Two Android devices can connect to a real local multiplayer session.
+
+## Phase 2: AR Foundation
+
+Create:
+
+- AR initialization.
+- Image tracking.
+- Shared coordinate calculations.
+- Camera pose extraction.
+- Tracking quality monitoring.
+- Calibration interface.
+
+Deliverable: Both devices can identify the same physical marker and calculate their poses in a shared coordinate frame.
+
+## Phase 3: Shared Player Representation
+
+Create:
+
+- Network player state.
+- Shared pose transmission.
+- Remote player avatar.
+- Position interpolation.
+- Tracking loss handling.
+
+Deliverable: Each player can see the opponent represented in the shared physical environment.
+
+## Phase 4: Combat
+
+Create:
+
+- First-person weapon.
+- Shooting input.
+- Network shooting requests.
+- Host-side hit detection.
+- Health.
+- Damage.
+- Elimination.
+- Respawn.
+
+Deliverable: Two players can engage in a functional AR combat match.
+
+## Phase 5: Complete Game
+
+Create:
+
+- Lobby.
+- Team management.
+- Match timer.
+- Scoreboard.
+- HUD.
+- Match results.
+- Settings.
+- Error handling.
+- Final Android build.
+
+Deliverable: A complete playable 1v1 AR Team Deathmatch MVP.
+
+---
+
+# 19. DELIVERABLES
+
+The final output must include:
+
+1. Complete Unity project source structure.
+2. All required C# scripts.
+3. Unity scene construction instructions.
+4. GameObject and component configuration.
+5. Prefab construction instructions.
+6. Required Inspector references.
+7. Package dependency manifest.
+8. Android build settings.
+9. AR marker preparation instructions.
+10. Local networking configuration.
+11. Two-device testing instructions.
+12. Troubleshooting documentation.
+13. Known limitations.
+14. QA checklist.
+15. APK build instructions.
+
+If you can create actual project files in the available environment, create them in a structured directory and provide them as downloadable project artifacts.
+
+Do not claim to have generated a working APK unless you have actually built and validated it.
+
+Do not claim that two-device AR synchronization works unless it has been tested on two physical devices.
+
+---
+
+# 20. CRITICAL ENGINEERING RULES
+
+These rules override any preference for speed or visual appearance.
+
+1. Real functionality is more important than a visually impressive mockup.
+2. Local networking must not depend on internet connectivity.
+3. AR must use actual ARCore tracking.
+4. Shared spatial alignment must use real coordinate transformations.
+5. All combat results must be validated by the Host.
+6. All networked objects must be configured correctly.
+7. Code must be modular and maintainable.
+8. Do not invent unsupported APIs.
+9. Verify Unity package compatibility.
+10. Do not hide technical limitations.
+11. Do not replace missing functionality with fake demonstrations.
+12. Do not omit necessary Unity Editor configuration.
+13. Never assume that code generation alone proves that the project works.
+
+---
+
+# 21. FIRST ACTION: ARCHITECTURE AND IMPLEMENTATION PLAN
+
+Before writing implementation code, perform the following:
+
+1. Review the complete project requirements.
+2. Identify all technical dependencies.
+3. Verify package compatibility.
+4. Identify technical risks.
+5. Design the class dependency graph.
+6. Define network message structures.
+7. Define the shared coordinate transformation pipeline.
+8. Define the scene architecture.
+9. Define the prefab architecture.
+10. Define the implementation and testing order.
+
+Then present a concise technical architecture report.
+
+After the report, begin implementing Phase 1.
+
+Do not stop after describing the architecture.
+
+Generate the actual source files, configuration, and implementation artifacts that the available environment supports.
+
+If the environment cannot directly create Unity scenes or configure Unity Editor assets, provide exact reproducible Editor instructions and all corresponding source files.
+
+Keep an implementation checklist and update it as each feature is completed.
+
+For each phase, provide:
+
+- Files created.
+- Files modified.
+- Features implemented.
+- Dependencies added.
+- Configuration required.
+- Tests performed.
+- Known issues.
+- Next implementation step.
+
+When an implementation issue appears, diagnose and fix it before moving forward.
+
+The ultimate goal is a real, installable, two-device Android AR multiplayer FPS game that operates entirely over a local network without external gameplay services.
+
+**Begin with the technical architecture review and then proceed to Phase 1 implementation.**
