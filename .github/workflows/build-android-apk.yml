@@ -11,11 +11,11 @@ on:
     branches:
       - main
       - master
+    tags:
+      - 'v*'
     paths:
       - '.github/workflows/build-android-apk.yml'
       - 'unity-project/**'
-  tags:
-    - 'v*'
 
 permissions:
   contents: write

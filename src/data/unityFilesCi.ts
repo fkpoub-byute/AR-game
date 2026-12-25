@@ -17,10 +17,10 @@ on:
     branches:
       - main
       - master
+    tags:
+      - 'v*'
     paths:
       - '.github/workflows/build-android-apk.yml'${pathFilter}
-  tags:
-    - 'v*'
 
 permissions:
   contents: write
