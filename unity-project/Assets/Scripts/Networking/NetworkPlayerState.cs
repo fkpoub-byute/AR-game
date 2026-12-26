@@ -124,10 +124,16 @@ namespace AegisAR.Networking
             }
         }
 
-        /// <summary>Client asks Host to toggle lobby ready status.</summary>
-        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
-        public void SetReadyServerRpc(bool ready)
+        private bool IsOwnerSender(RpcParams rpcParams)
         {
+            return rpcParams.Receive.SenderClientId == OwnerClientId;
+        }
+
+        /// <summary>Client asks Host to toggle lobby ready status.</summary>
+        [Rpc(SendTo.Server)]
+        public void SetReadyServerRpc(bool ready, RpcParams rpcParams = default)
+        {
+            if (!IsOwnerSender(rpcParams)) return;
             if (LifecycleState.Value != PlayerLifecycleState.Lobby && LifecycleState.Value != PlayerLifecycleState.Ready)
             {
                 return;
@@ -139,9 +145,10 @@ namespace AegisAR.Networking
         }
 
         /// <summary>Client reports whether shared marker calibration succeeded on its device.</summary>
-        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
-        public void SetCalibrationStatusServerRpc(bool calibrated, TrackingQuality quality)
+        [Rpc(SendTo.Server)]
+        public void SetCalibrationStatusServerRpc(bool calibrated, TrackingQuality quality, RpcParams rpcParams = default)
         {
+            if (!IsOwnerSender(rpcParams)) return;
             IsCalibrated.Value = calibrated;
             RemoteTrackingQuality.Value = quality;
             if (calibrated && (LifecycleState.Value == PlayerLifecycleState.Ready || LifecycleState.Value == PlayerLifecycleState.Lobby))
@@ -152,9 +159,10 @@ namespace AegisAR.Networking
         }
 
         /// <summary>Periodic keep-alive ping to detect silent Android Wi-Fi drops.</summary>
-        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner, Delivery = RpcDelivery.Unreliable)]
-        public void HeartbeatServerRpc()
+        [Rpc(SendTo.Server, Delivery = RpcDelivery.Unreliable)]
+        public void HeartbeatServerRpc(RpcParams rpcParams = default)
         {
+            if (!IsOwnerSender(rpcParams)) return;
             _lastHeartbeatServerTime = NetworkManager.ServerTime.Time;
         }
 
@@ -162,9 +170,10 @@ namespace AegisAR.Networking
         /// High-frequency unreliable pose report in shared marker coordinates (default 15 Hz).
         /// Host validates sequence monotonicity, finite floats, and impossible jump distances.
         /// </summary>
-        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner, Delivery = RpcDelivery.Unreliable)]
-        public void SubmitSharedPoseServerRpc(SharedPosePacket packet)
+        [Rpc(SendTo.Server, Delivery = RpcDelivery.Unreliable)]
+        public void SubmitSharedPoseServerRpc(SharedPosePacket packet, RpcParams rpcParams = default)
         {
+            if (!IsOwnerSender(rpcParams)) return;
             _lastHeartbeatServerTime = NetworkManager.ServerTime.Time;
 
             if (!SpatialMath.IsFinite(packet.Position) || !SpatialMath.IsFinite(packet.Rotation))
@@ -206,9 +215,10 @@ namespace AegisAR.Networking
         }
 
         /// <summary>Client requests a reload. Host controls ammo and reload completion timer.</summary>
-        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
-        public void RequestReloadServerRpc()
+        [Rpc(SendTo.Server)]
+        public void RequestReloadServerRpc(RpcParams rpcParams = default)
         {
+            if (!IsOwnerSender(rpcParams)) return;
             if (!IsAlive.Value || IsReloading.Value) return;
             if (!GameStateMachine.IsAllowedToFire(LifecycleState.Value)) return;
 
@@ -220,9 +230,10 @@ namespace AegisAR.Networking
         }
 
         /// <summary>Client submits a shooting intent. Host validates every rule and resolves hit detection.</summary>
-        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
-        public void RequestShotServerRpc(ShotRequestPacket request)
+        [Rpc(SendTo.Server)]
+        public void RequestShotServerRpc(ShotRequestPacket request, RpcParams rpcParams = default)
         {
+            if (!IsOwnerSender(rpcParams)) return;
             GameConfig cfg = GameManager.Instance.Config;
             MatchManager matchManager = FindFirstObjectByType<MatchManager>();
 
