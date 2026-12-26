@@ -103,7 +103,6 @@ export function buildCoreAndNetworkingFiles(config: GameConfigValues): UnityFile
       summary: 'Unity 6 (6000.0.x LTS) package dependency manifest with AR Foundation 6, ARCore XR Plugin 6, NGO 2, Unity Transport 2, and URP.',
       content: `{
   "dependencies": {
-    "com.unity.feature.ar": "1.0.1",
     "com.unity.xr.arfoundation": "6.0.3",
     "com.unity.xr.arcore": "6.0.3",
     "com.unity.xr.core-utils": "2.3.0",
@@ -118,6 +117,7 @@ export function buildCoreAndNetworkingFiles(config: GameConfigValues): UnityFile
     "com.unity.modules.imageconversion": "1.0.0",
     "com.unity.modules.jsonserialize": "1.0.0",
     "com.unity.modules.physics": "1.0.0",
+    "com.unity.modules.physics2d": "1.0.0",
     "com.unity.modules.ui": "1.0.0",
     "com.unity.modules.uielements": "1.0.0",
     "com.unity.modules.xr": "1.0.0"
@@ -496,14 +496,19 @@ namespace AegisAR.Utilities
             return false;
         }
 
+        public static bool IsFinite(float value)
+        {
+            return !float.IsNaN(value) && !float.IsInfinity(value);
+        }
+
         public static bool IsFinite(Vector3 v)
         {
-            return float.IsFinite(v.x) && float.IsFinite(v.y) && float.IsFinite(v.z);
+            return IsFinite(v.x) && IsFinite(v.y) && IsFinite(v.z);
         }
 
         public static bool IsFinite(Quaternion q)
         {
-            return float.IsFinite(q.x) && float.IsFinite(q.y) && float.IsFinite(q.z) && float.IsFinite(q.w);
+            return IsFinite(q.x) && IsFinite(q.y) && IsFinite(q.z) && IsFinite(q.w);
         }
     }
 }

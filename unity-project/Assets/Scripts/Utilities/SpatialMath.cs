@@ -237,14 +237,19 @@ namespace AegisAR.Utilities
             return false;
         }
 
+        public static bool IsFinite(float value)
+        {
+            return !float.IsNaN(value) && !float.IsInfinity(value);
+        }
+
         public static bool IsFinite(Vector3 v)
         {
-            return float.IsFinite(v.x) && float.IsFinite(v.y) && float.IsFinite(v.z);
+            return IsFinite(v.x) && IsFinite(v.y) && IsFinite(v.z);
         }
 
         public static bool IsFinite(Quaternion q)
         {
-            return float.IsFinite(q.x) && float.IsFinite(q.y) && float.IsFinite(q.z) && float.IsFinite(q.w);
+            return IsFinite(q.x) && IsFinite(q.y) && IsFinite(q.z) && IsFinite(q.w);
         }
     }
 }

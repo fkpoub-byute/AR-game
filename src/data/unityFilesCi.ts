@@ -86,34 +86,6 @@ jobs:
 `;
 }
 
-export function buildActivationWorkflowYaml(): string {
-  return `name: Activate Unity License (.alf)
-
-on:
-  workflow_dispatch:
-
-jobs:
-  request-activation:
-    name: Generate Unity Activation File
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Request Unity activation file (.alf)
-        id: getManualLicenseFile
-        uses: game-ci/unity-request-activation-file@v2
-        with:
-          unity-version: 6000.0.41f1
-
-      - name: Upload .alf file
-        uses: actions/upload-artifact@v4
-        with:
-          name: Unity_v6000.0.41f1.alf
-          path: \${{ steps.getManualLicenseFile.outputs.filePath }}
-`;
-}
-
 export function buildCiAndEditorFiles(projectPath = '.'): UnityFile[] {
   return [
     {
@@ -428,15 +400,6 @@ namespace AegisAR.EditorTools
 `,
     },
     {
-      path: '.github/workflows/activate-unity-license.yml',
-      name: 'activate-unity-license.yml',
-      category: 'CI/CD',
-      phase: 1,
-      language: 'yaml',
-      summary: 'One-time GitHub Actions workflow that generates a Unity .alf activation file so you can obtain a free UNITY_LICENSE secret.',
-      content: buildActivationWorkflowYaml(),
-    },
-    {
       path: '.github/workflows/build-android-apk.yml',
       name: 'build-android-apk.yml',
       category: 'CI/CD',
@@ -451,30 +414,33 @@ namespace AegisAR.EditorTools
       category: 'Docs',
       phase: 5,
       language: 'markdown',
-      summary: 'Step-by-step guide (English + Persian) for activating Unity license secrets and downloading the APK built by GitHub Actions.',
+      summary: 'Step-by-step guide (English + Persian) for getting the Unity Hub .ulf license secret and downloading the APK built by GitHub Actions.',
       content: `# Build Aegis AR APK Automatically on GitHub Actions
 
 ## راهنمای سریع فارسی (ساخت APK توسط گیت‌هاب)
-این مخزن به **GitHub Actions** و **GameCI** مجهز شده تا بدون نیاز به نصب Unity روی کامپیوتر شما، فایل **APK** اندروید (IL2CPP / ARM64) را بسازد.
+این مخزن به **GitHub Actions** و **GameCI** مجهز شده تا بدون نیاز به نصب Unity Editor یا Android SDK روی کامپیوتر شما، فایل **APK** اندروید (IL2CPP / ARM64) را بسازد.
 
 ### مرحله ۱: انتشار روی GitHub
 - **روش اول (مستقیم):** از دکمه GitHub در AI Studio همین پروژه را به یک مخزن جدید در GitHub بفرستید (سورس Unity داخل پوشه \`unity-project/\` قرار دارد و Workflow آماده است).
 - **روش دوم (فایل فشرده):** دکمه **Export Unity Zip** را بزنید و محتویات zip را داخل ریشه یک مخزن GitHub آپلود/پوش کنید.
 
-### مرحله ۲: فعال‌سازی لایسنس رایگان Unity (فقط یک‌بار)
-1. در مخزن GitHub به تب **Actions** بروید.
-2. روی **Activate Unity License (.alf)** کلیک کنید و **Run workflow** را بزنید.
-3. پس از پایان، فایل \`Unity_v6000.0.41f1.alf\` را از بخش Artifacts دانلود کنید.
-4. وارد [license.unity3d.com/manual](https://license.unity3d.com/manual) شوید، فایل \`.alf\` را آپلود کنید، گزینه **Unity Personal (Free)** را انتخاب کنید و فایل خروجی **\`.ulf\`** را دانلود کنید.
+### مرحله ۲: دریافت فایل لایسنس رایگان Unity (\`.ulf\`) از Unity Hub
+اکشن قدیمی \`unity-request-activation-file\` توسط GameCI منسوخ شده است. طبق مستندات جدید GameCI:
+1. فقط **Unity Hub** (بدون نیاز به دانلود Unity Editor) را نصب کنید و با اکانت Unity وارد شوید.
+2. به مسیر **Preferences → Licenses → Add → Get a free personal license** بروید تا لایسنس رایگان فعال شود.
+3. فایل \`Unity_lic.ulf\` را از یکی از مسیرهای زیر بردارید:
+   - **Windows:** \`C:\\ProgramData\\Unity\\Unity_lic.ulf\`
+   - **macOS:** \`/Library/Application Support/Unity/Unity_lic.ulf\`
+   - **Linux:** \`~/.local/share/unity3d/Unity/Unity_lic.ulf\`
 
 ### مرحله ۳: افزودن Secrets در GitHub
 در مخزن خود به مسیر **Settings → Secrets and variables → Actions → New repository secret** بروید و این ۳ مورد را اضافه کنید:
-1. \`UNITY_LICENSE\`: تمام محتوای متنی فایل \`.ulf\` را کپی و اینجا قرار دهید.
+1. \`UNITY_LICENSE\`: تمام محتوای XML داخل فایل \`Unity_lic.ulf\` را کپی و اینجا قرار دهید.
 2. \`UNITY_EMAIL\`: ایمیل اکانت Unity شما.
 3. \`UNITY_PASSWORD\`: رمز عبور اکانت Unity شما.
 
 ### مرحله ۴: ساخت و دانلود APK
-1. به تب **Actions** بروید و **Build Aegis AR Android APK** را انتخاب و **Run workflow** کنید (یا یک تغییر جدید روی شاخه \`main\` پوش کنید).
+1. به تب **Actions** بروید و **Build Aegis AR Android APK** را انتخاب و **Run workflow** کنید (یا یک تغییر جدید روی \`unity-project/\` پوش کنید).
 2. پس از اتمام بیلد (حدود ۱۰ تا ۲۵ دقیقه برای اولین بار)، از بخش **Artifacts** فایل \`AegisAR-Android-APK\` را دانلود کنید، اکسترکت کنید و فایل \`.apk\` را روی هر دو گوشی اندرویدی ARCore نصب کنید.
 
 ---
